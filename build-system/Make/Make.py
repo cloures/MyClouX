@@ -51,6 +51,7 @@ class BazelCommandLine:
         self.enable_sandbox = False
         self.disable_provisioning_profiles = False
         self.disable_extensions = False
+        self.disable_code_signing = False
         self.profile_swift = False
         self.embed_watch_app = False
         self.watch_api_id = None
@@ -148,6 +149,9 @@ class BazelCommandLine:
 
     def set_disable_extensions(self):
         self.disable_extensions = True
+
+    def set_disable_code_signing(self):
+        self.disable_code_signing = True
 
     def set_profile_swift(self, value):
         self.profile_swift = value
@@ -313,6 +317,8 @@ class BazelCommandLine:
 
         if self.disable_provisioning_profiles:
             combined_arguments += ['--//Telegram:disableProvisioningProfiles']
+        if self.disable_code_signing:
+            combined_arguments += ['--features=disable_legacy_signing']
         if self.disable_extensions:
             combined_arguments += ['--//Telegram:disableExtensions']
 
@@ -662,6 +668,8 @@ def build(bazel, arguments):
         
     if arguments.disableExtensions:
         bazel_command_line.set_disable_extensions()
+    if arguments.disableCodeSigning:
+        bazel_command_line.set_disable_code_signing()
     if arguments.embedWatchApp:
         if arguments.configuration in ('debug_arm64', 'release_arm64'):
             if arguments.watchApiId is None or arguments.watchApiHash is None:
@@ -1113,6 +1121,12 @@ if __name__ == '__main__':
         '--disableExtensions',
         action='store_true',
         default=False
+    )
+    buildParser.add_argument(
+        '--disableCodeSigning',
+        action='store_true',
+        default=False,
+        help='Skip legacy code signing; a provisioning profile is still required for device builds.'
     )
     add_project_and_build_common_arguments(buildParser)
     buildParser.add_argument(
