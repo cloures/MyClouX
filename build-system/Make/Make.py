@@ -1088,13 +1088,17 @@ if __name__ == '__main__':
     )
 
     buildParser = subparsers.add_parser('build', help='Build the app')
-    buildParser.add_argument(
-        buildParser.add_argument("--disableProvisioningProfiles", action="store_true")
+        buildParser.add_argument(
         '--buildNumber',
         required=True,
         type=int,
         help='Build number.',
         metavar='number'
+    )
+    buildParser.add_argument(
+        '--disableProvisioningProfiles',
+        action='store_true',
+        default=False
     )
     add_project_and_build_common_arguments(buildParser)
     buildParser.add_argument(
