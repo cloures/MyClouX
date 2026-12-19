@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, test/unsigned-ipa ]
 
   workflow_dispatch:
 
@@ -57,24 +57,23 @@ jobs:
             --codesigningInformationPath=build-system/fake-codesigning \
             --configuration=release_arm64 \
             --buildNumber="$BUILD_NUMBER" \
-            --disableExtensions
+            --disableExtensions \
+            --disableCodeSigning \
+            --outputBuildArtifactsPath="build/artifacts"
 
-          # collect ipa
-          OUTPUT_PATH="build/artifacts"
-          rm -rf "$OUTPUT_PATH"
-          mkdir -p "$OUTPUT_PATH"
-          for f in bazel-out/applebin_ios-ios_arm*-opt-ST-*/bin/Telegram/Telegram.ipa; do
-            cp "$f" $OUTPUT_PATH/
-          done
-
-          # collect dsym
-          mkdir -p build/DSYMs
-          for f in bazel-out/applebin_ios-ios_arm*-opt-ST-*/bin/Telegram/*.dSYM; do
-            cp -R "$f" build/DSYMs/
-          done
-          zip -r "./$OUTPUT_PATH/Telegram.DSYMs.zip" build/DSYMs 1>/dev/null
+      - name: Upload unsigned test IPA artifact
+        if: github.ref == 'refs/heads/test/unsigned-ipa'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyClouX-unsigned-ipa-${{ env.BUILD_NUMBER }}
+          path: |
+            /Users/Shared/telegram-ios/build/artifacts/Telegram.ipa
+            /Users/Shared/telegram-ios/build/artifacts/Telegram.DSYMs.zip
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Create Release
+        if: github.ref == 'refs/heads/master'
         id: create_release
         uses: actions/create-release@v1
         env:
@@ -88,6 +87,7 @@ jobs:
           prerelease: false
 
       - name: Upload Release IPA
+        if: github.ref == 'refs/heads/master'
         id: upload-release-ipa 
         uses: actions/upload-release-asset@v1
         env:
@@ -99,6 +99,7 @@ jobs:
           asset_content_type: application/zip
 
       - name: Upload Release DSYM
+        if: github.ref == 'refs/heads/master'
         id: upload-release-dsym 
         uses: actions/upload-release-asset@v1
         env:
