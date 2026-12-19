@@ -1088,7 +1088,7 @@ if __name__ == '__main__':
     )
 
     buildParser = subparsers.add_parser('build', help='Build the app')
-        buildParser.add_argument(
+    buildParser.add_argument(
         '--buildNumber',
         required=True,
         type=int,
