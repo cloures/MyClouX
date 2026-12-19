@@ -659,8 +659,9 @@ def build(bazel, arguments):
     bazel_command_line.set_configuration(arguments.configuration)
     if arguments.disableProvisioningProfiles:
         bazel_command_line.set_disable_provisioning_profiles()
-        if arguments.disableExtensions:
-            bazel_command_line.set_disable_extensions()
+        
+    if arguments.disableExtensions:
+        bazel_command_line.set_disable_extensions()
     if arguments.embedWatchApp:
         if arguments.configuration in ('debug_arm64', 'release_arm64'):
             if arguments.watchApiId is None or arguments.watchApiHash is None:
@@ -1105,11 +1106,11 @@ if __name__ == '__main__':
     )
     buildParser.add_argument(
         '--disableProvisioningProfiles',
-    buildParser.add_argument(
-        '--disableExtensions',
         action='store_true',
         default=False
     )
+    buildParser.add_argument(
+        '--disableExtensions',
         action='store_true',
         default=False
     )
