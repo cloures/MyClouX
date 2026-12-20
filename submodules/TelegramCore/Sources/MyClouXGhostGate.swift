@@ -1,21 +1,32 @@
 import Foundation
 
-/// MyClouX Ghost Mode network gates, adapted for TelegramCore.
-/// Feature semantics are inspired by AyuGram4A and the AyuGram-iOS port.
+/// Network gates for the four AyuGram Ghost Mode rules.
 enum MyClouXGhostGate {
-    private static let key = "mycloux.ghostMode.enabled"
+    private static let defaults = UserDefaults.standard
+    private static let legacyKey = "mycloux.ghostMode.enabled"
+
+    private static func value(_ key: String, fallback: Bool) -> Bool {
+        guard defaults.object(forKey: key) != nil else { return fallback }
+        return defaults.bool(forKey: key)
+    }
+
+    static var shouldSendReadReceipts: Bool {
+        value("mycloux.ghost.sendReadPackets", fallback: !defaults.bool(forKey: legacyKey))
+    }
+
+    static var shouldSendOnline: Bool {
+        value("mycloux.ghost.sendOnlinePackets", fallback: !defaults.bool(forKey: legacyKey))
+    }
+
+    static var shouldSendUploadProgress: Bool {
+        value("mycloux.ghost.sendUploadProgress", fallback: !defaults.bool(forKey: legacyKey))
+    }
+
+    static var shouldSendOfflineAfterOnline: Bool {
+        value("mycloux.ghost.sendOfflineAfterOnline", fallback: defaults.bool(forKey: legacyKey))
+    }
 
     static var isEnabled: Bool {
-        UserDefaults.standard.bool(forKey: key)
-    }
-
-    /// When Ghost Mode is active, avoid sending a read receipt to Telegram.
-    static var shouldSendReadReceipts: Bool {
-        !isEnabled
-    }
-
-    /// AyuGram-style immediate offline packet when the client would otherwise go online.
-    static var shouldSendOfflineAfterOnline: Bool {
-        isEnabled
+        !shouldSendReadReceipts && !shouldSendOnline && !shouldSendUploadProgress && shouldSendOfflineAfterOnline
     }
 }
