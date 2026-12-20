@@ -7,6 +7,10 @@ public enum MyClouXFeatures {
     public enum Key {
         public static let winterMode = "mycloux.winterMode.enabled"
         public static let ghostMode = "mycloux.ghostMode.enabled"
+        public static let ghostSendReadPackets = "mycloux.ghost.sendReadPackets"
+        public static let ghostSendOnlinePackets = "mycloux.ghost.sendOnlinePackets"
+        public static let ghostSendUploadProgress = "mycloux.ghost.sendUploadProgress"
+        public static let ghostSendOfflineAfterOnline = "mycloux.ghost.sendOfflineAfterOnline"
         public static let ghostPreview = "mycloux.ghostPreview.enabled"
         public static let amoledBlack = "mycloux.amoledBlack.enabled"
         public static let ghostPreviewRetentionDays = "mycloux.ghostPreview.retentionDays"
@@ -19,7 +23,13 @@ public enum MyClouXFeatures {
 
     public static var ghostModeEnabled: Bool {
         get { defaults.bool(forKey: Key.ghostMode) }
-        set { defaults.set(newValue, forKey: Key.ghostMode) }
+        set {
+            defaults.set(newValue, forKey: Key.ghostMode)
+            defaults.set(!newValue, forKey: Key.ghostSendReadPackets)
+            defaults.set(!newValue, forKey: Key.ghostSendOnlinePackets)
+            defaults.set(!newValue, forKey: Key.ghostSendUploadProgress)
+            defaults.set(newValue, forKey: Key.ghostSendOfflineAfterOnline)
+        }
     }
 
     public static var ghostPreviewEnabled: Bool {
