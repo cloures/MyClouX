@@ -152,6 +152,8 @@ class BazelCommandLine:
 
     def set_disable_code_signing(self):
         self.disable_code_signing = True
+        # An unsigned build must not require embedded provisioning profiles.
+        self.disable_provisioning_profiles = True
 
     def set_profile_swift(self, value):
         self.profile_swift = value
@@ -510,12 +512,17 @@ def resolve_configuration(base_path, bazel_command_line: BazelCommandLine, argum
         provisioning_profiles_path=provisioning_path,
         additional_codesigning_output_path=additional_codesigning_output_path
     )
-    if codesigning_data.aps_environment is None:
+    aps_environment = codesigning_data.aps_environment
+    if aps_environment is None and arguments.disableCodeSigning:
+        # Unsigned local/test builds have no valid provisioning profile by design.
+        # Use the development value only to populate generated build variables; no profile is embedded.
+        aps_environment = 'development'
+    elif aps_environment is None:
         print('Could not find a valid aps-environment entitlement in the provided provisioning profiles')
         sys.exit(1)
 
     if bazel_command_line is not None:
-        build_configuration.write_to_variables_file(bazel_path=bazel_command_line.bazel, use_xcode_managed_codesigning=codesigning_data.use_xcode_managed_codesigning, aps_environment=codesigning_data.aps_environment, path=configuration_repository_path + '/variables.bzl', has_widget_runtime_profile=os.path.exists(provisioning_path + '/WidgetRuntime.mobileprovision'))
+        build_configuration.write_to_variables_file(bazel_path=bazel_command_line.bazel, use_xcode_managed_codesigning=codesigning_data.use_xcode_managed_codesigning, aps_environment=aps_environment, path=configuration_repository_path + '/variables.bzl', has_widget_runtime_profile=os.path.exists(provisioning_path + '/WidgetRuntime.mobileprovision'))
 
     provisioning_profile_files = []
     for file_name in os.listdir(provisioning_path):
