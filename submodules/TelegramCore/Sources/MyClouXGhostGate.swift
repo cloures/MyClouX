@@ -22,6 +22,10 @@ enum MyClouXGhostGate {
         value("mycloux.ghost.sendOnlinePackets", fallback: !defaults.bool(forKey: legacyKey))
     }
 
+    static var shouldSendTyping: Bool {
+        value("mycloux.ghost.sendTyping", fallback: !defaults.bool(forKey: legacyKey))
+    }
+
     static var shouldSendUploadProgress: Bool {
         value("mycloux.ghost.sendUploadProgress", fallback: !defaults.bool(forKey: legacyKey))
     }
