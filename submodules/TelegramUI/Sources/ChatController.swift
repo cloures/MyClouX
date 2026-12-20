@@ -250,7 +250,8 @@ struct ScrolledToMessageId: Equatable {
     var allowedReplacementDirection: AllowedReplacementDirections
 }
 
-public final class ChatControllerImpl: TelegramBaseController, ChatController, GalleryHiddenMediaTarget, UIDropInteractionDelegate, NotificationOpenHeldChat {    
+public final class ChatControllerImpl: TelegramBaseController, ChatController, GalleryHiddenMediaTarget, UIDropInteractionDelegate, NotificationOpenHeldChat {
+    private var winterSnowOverlay: WinterSnowOverlayView?    
     var validLayout: ContainerViewLayout?
     
     public weak var parentController: ViewController?
@@ -8444,7 +8445,19 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     private func chatContainerLayoutUpdated(_ layout: ContainerViewLayout, transition: ContainedViewLayoutTransition) {
         self.suspendNavigationBarLayout = true
         super.containerLayoutUpdated(layout, transition: transition)
-        
+
+        // Winter Mode is a visual-only overlay: it never intercepts chat gestures.
+        if self.winterSnowOverlay == nil {
+            self.winterSnowOverlay = WinterSnowOverlayView(frame: self.chatDisplayNode.view.bounds)
+        }
+        if let winterSnowOverlay = self.winterSnowOverlay {
+            if winterSnowOverlay.superview !== self.chatDisplayNode.view {
+                self.chatDisplayNode.view.addSubview(winterSnowOverlay)
+            }
+            winterSnowOverlay.frame = self.chatDisplayNode.view.bounds
+            self.chatDisplayNode.view.bringSubviewToFront(winterSnowOverlay)
+        }
+
         if self.isPreviewingMode, case let .peer(peerId) = self.chatLocation, peerId.namespace == Namespaces.Peer.SecretChat {
             // A previewing controller is hosted by a ContextController, which never calls
             // viewDidAppear on it, so the usual install site there never runs. This is the first
