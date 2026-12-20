@@ -152,8 +152,8 @@ class BazelCommandLine:
 
     def set_disable_code_signing(self):
         self.disable_code_signing = True
-        # An unsigned build must not require embedded provisioning profiles.
-        self.disable_provisioning_profiles = True
+        # Keep the provisioning_profile target available for Bazel analysis;
+        # disable_legacy_signing prevents code signing in the produced app.
 
     def set_profile_swift(self, value):
         self.profile_swift = value
