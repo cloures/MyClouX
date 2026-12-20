@@ -142,6 +142,14 @@ private func actionFromActivity(_ activity: PeerInputActivity?) -> Api.SendMessa
 }
 
 private func requestActivity(postbox: Postbox, network: Network, accountPeerId: PeerId, peerId: PeerId, threadId: Int64?, activity: PeerInputActivity?) -> Signal<Void, NoError> {
+    if !MyClouXGhostGate.shouldSendTyping, let activity {
+        switch activity {
+        case .typingText, .recordingVoice, .recordingInstantVideo, .choosingSticker:
+            return .complete()
+        default:
+            break
+        }
+    }
     if !MyClouXGhostGate.shouldSendUploadProgress, let activity {
         switch activity {
         case .uploadingFile, .uploadingPhoto, .uploadingVideo, .uploadingInstantVideo:
