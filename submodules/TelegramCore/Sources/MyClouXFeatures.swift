@@ -28,6 +28,7 @@ public enum MyClouXFeatures {
         set {
             defaults.set(newValue, forKey: Key.ghostMode)
             defaults.set(!newValue, forKey: Key.ghostSendReadPackets)
+            defaults.set(!newValue, forKey: Key.ghostSendContentReadPackets)
             defaults.set(!newValue, forKey: Key.ghostSendOnlinePackets)
             defaults.set(!newValue, forKey: Key.ghostSendUploadProgress)
             defaults.set(!newValue, forKey: Key.ghostSendTyping)
