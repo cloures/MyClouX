@@ -448,7 +448,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
         switch self {
             case let .ghostMode(_, text, value):
                 return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: text, value: value, sectionId: self.section, style: .blocks, updated: { enabled in
-                    UserDefaults.standard.set(enabled, forKey: "mycloux.ghostMode.enabled")
+                    MyClouXFeatures.ghostModeEnabled = enabled
                 })
             case let .ghostModeInfo(_, text):
                 return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
@@ -754,8 +754,8 @@ private func privacyAndSecurityControllerEntries(
     }
     
     entries.append(.privacyHeader(presentationData.theme, presentationData.strings.PrivacySettings_PrivacyTitle))
-    entries.append(.ghostMode(presentationData.theme, "Ghost Mode", UserDefaults.standard.bool(forKey: "mycloux.ghostMode.enabled")))
-    entries.append(.ghostModeInfo(presentationData.theme, "Ghost Mode is a local switch only at this stage. Telegram controls online status, last seen and read receipts on its servers; this switch does not bypass those rules."))
+    entries.append(.ghostMode(presentationData.theme, "Ghost Mode", MyClouXFeatures.ghostModeEnabled))
+    entries.append(.ghostModeInfo(presentationData.theme, "Ghost Mode saves your preference on this device. Telegram still controls online status, last seen and read receipts on its servers; enabling this switch cannot hide activity or bypass server-side privacy rules."))
     if let privacySettings = privacySettings {
         entries.append(.phoneNumberPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_PhoneNumber, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.phoneNumber)))
         entries.append(.lastSeenPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_LastSeen, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.presence)))
