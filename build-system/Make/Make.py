@@ -524,6 +524,12 @@ def resolve_configuration(base_path, bazel_command_line: BazelCommandLine, argum
     if bazel_command_line is not None:
         build_configuration.write_to_variables_file(bazel_path=bazel_command_line.bazel, use_xcode_managed_codesigning=codesigning_data.use_xcode_managed_codesigning, aps_environment=aps_environment, path=configuration_repository_path + '/variables.bzl', has_widget_runtime_profile=os.path.exists(provisioning_path + '/WidgetRuntime.mobileprovision'))
 
+    # rules_apple still requires a provisioning_profile file for device bundle assembly,
+    # even when disable_legacy_signing is enabled. Supply an empty placeholder for unsigned builds;
+    # it is only copied into the unsigned bundle and is never used for signing.
+    if arguments.disableCodeSigning and not any(name.endswith('.mobileprovision') for name in os.listdir(provisioning_path)):
+        open(provisioning_path + '/Telegram.mobileprovision', 'wb').close()
+
     provisioning_profile_files = []
     for file_name in os.listdir(provisioning_path):
         if file_name.endswith('.mobileprovision'):
