@@ -461,6 +461,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: text, value: value, sectionId: self.section, style: .blocks, updated: { enabled in
                     switch id {
                     case 36: MyClouXFeatures.ghostHideReadReceipts = enabled
+                    case 40: MyClouXFeatures.ghostHideContentReadReceipts = enabled
                     case 37: MyClouXFeatures.ghostHideOnlineStatus = enabled
                     case 38: MyClouXFeatures.ghostHideUploadProgress = enabled
                     case 39: MyClouXFeatures.ghostSendOfflineFallback = enabled
@@ -772,6 +773,7 @@ private func privacyAndSecurityControllerEntries(
     entries.append(.ghostMode(presentationData.theme, "Ghost Mode", MyClouXFeatures.ghostModeEnabled))
     entries.append(.ghostModeInfo(presentationData.theme, "Stay discreet without changing your chats. These controls affect outgoing privacy signals; Telegram server-side privacy rules still apply."))
     entries.append(.ghostOption(presentationData.theme, "Hide read receipts", MyClouXFeatures.ghostHideReadReceipts, 36))
+    entries.append(.ghostOption(presentationData.theme, "Hide media read receipts", MyClouXFeatures.ghostHideContentReadReceipts, 40))
     entries.append(.ghostOption(presentationData.theme, "Hide online status", MyClouXFeatures.ghostHideOnlineStatus, 37))
     entries.append(.ghostOption(presentationData.theme, "Hide upload progress", MyClouXFeatures.ghostHideUploadProgress, 38))
     entries.append(.ghostOption(presentationData.theme, "Send offline fallback", MyClouXFeatures.ghostSendOfflineFallback, 39))
