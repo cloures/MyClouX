@@ -138,7 +138,9 @@ func _internal_applyMaxReadIndexInteractively(transaction: Transaction, stateMan
             }
         }
     } else if index.id.peerId.namespace == Namespaces.Peer.CloudUser || index.id.peerId.namespace == Namespaces.Peer.CloudGroup || index.id.peerId.namespace == Namespaces.Peer.CloudChannel {
-        stateManager.notifyAppliedIncomingReadMessages([index.id])
+        if MyClouXGhostGate.shouldSendReadReceipts {
+            stateManager.notifyAppliedIncomingReadMessages([index.id])
+        }
     }
 }
 
