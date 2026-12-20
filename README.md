@@ -114,3 +114,8 @@ Each release is built using a specific Xcode version (see `versions.json`). The 
 ```
 python3 build-system/Make/Make.py --overrideXcodeVersion build ... # Don't check the version of Xcode
 ```
+
+
+## MyClouX Ghost Mode attribution
+
+Ghost Mode semantics are adapted from the open-source AyuGram project, including the AyuGram4A behavior and the community AyuGram-iOS port. The MyClouX integration is being adapted to this Telegram-iOS codebase; it is not an official AyuGram iOS release. Upstream references: [AyuGram4A](https://github.com/AyuGram/AyuGram4A) and [AyuGram-iOS](https://github.com/stillemptyNOW/AyuGram-iOS). Preserve the applicable GPL license notices when redistributing derived code.
