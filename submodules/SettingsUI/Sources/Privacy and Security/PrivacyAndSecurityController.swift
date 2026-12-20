@@ -462,6 +462,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                     switch id {
                     case 36: MyClouXFeatures.ghostHideReadReceipts = enabled
                     case 40: MyClouXFeatures.ghostHideContentReadReceipts = enabled
+                    case 41: MyClouXFeatures.ghostHideTyping = enabled
                     case 37: MyClouXFeatures.ghostHideOnlineStatus = enabled
                     case 38: MyClouXFeatures.ghostHideUploadProgress = enabled
                     case 39: MyClouXFeatures.ghostSendOfflineFallback = enabled
@@ -776,6 +777,7 @@ private func privacyAndSecurityControllerEntries(
     entries.append(.ghostOption(presentationData.theme, "Hide media read receipts", MyClouXFeatures.ghostHideContentReadReceipts, 40))
     entries.append(.ghostOption(presentationData.theme, "Hide online status", MyClouXFeatures.ghostHideOnlineStatus, 37))
     entries.append(.ghostOption(presentationData.theme, "Hide upload progress", MyClouXFeatures.ghostHideUploadProgress, 38))
+    entries.append(.ghostOption(presentationData.theme, "Hide typing and recording", MyClouXFeatures.ghostHideTyping, 41))
     entries.append(.ghostOption(presentationData.theme, "Send offline fallback", MyClouXFeatures.ghostSendOfflineFallback, 39))
     if let privacySettings = privacySettings {
         entries.append(.phoneNumberPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_PhoneNumber, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.phoneNumber)))
