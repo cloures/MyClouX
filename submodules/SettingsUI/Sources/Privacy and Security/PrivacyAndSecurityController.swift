@@ -755,7 +755,7 @@ private func privacyAndSecurityControllerEntries(
     
     entries.append(.privacyHeader(presentationData.theme, presentationData.strings.PrivacySettings_PrivacyTitle))
     entries.append(.ghostMode(presentationData.theme, "Ghost Mode", MyClouXFeatures.ghostModeEnabled))
-    entries.append(.ghostModeInfo(presentationData.theme, "Ghost Mode saves your preference on this device. Telegram still controls online status, last seen and read receipts on its servers; enabling this switch cannot hide activity or bypass server-side privacy rules."))
+    entries.append(.ghostModeInfo(presentationData.theme, "Ghost Mode locally suppresses read receipts and online presence in the network paths currently integrated. Typing and upload indicators are not yet fully hooked. Telegram server-side privacy rules still apply."))
     if let privacySettings = privacySettings {
         entries.append(.phoneNumberPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_PhoneNumber, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.phoneNumber)))
         entries.append(.lastSeenPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_LastSeen, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.presence)))
