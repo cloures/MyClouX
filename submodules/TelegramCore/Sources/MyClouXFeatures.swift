@@ -11,6 +11,7 @@ public enum MyClouXFeatures {
         public static let ghostSendContentReadPackets = "mycloux.ghost.sendContentReadPackets"
         public static let ghostSendOnlinePackets = "mycloux.ghost.sendOnlinePackets"
         public static let ghostSendUploadProgress = "mycloux.ghost.sendUploadProgress"
+        public static let ghostSendTyping = "mycloux.ghost.sendTyping"
         public static let ghostSendOfflineAfterOnline = "mycloux.ghost.sendOfflineAfterOnline"
         public static let ghostPreview = "mycloux.ghostPreview.enabled"
         public static let amoledBlack = "mycloux.amoledBlack.enabled"
@@ -29,6 +30,7 @@ public enum MyClouXFeatures {
             defaults.set(!newValue, forKey: Key.ghostSendReadPackets)
             defaults.set(!newValue, forKey: Key.ghostSendOnlinePackets)
             defaults.set(!newValue, forKey: Key.ghostSendUploadProgress)
+            defaults.set(!newValue, forKey: Key.ghostSendTyping)
             defaults.set(newValue, forKey: Key.ghostSendOfflineAfterOnline)
         }
     }
@@ -52,6 +54,11 @@ public enum MyClouXFeatures {
     public static var ghostHideUploadProgress: Bool {
         get { !(defaults.object(forKey: Key.ghostSendUploadProgress) as? Bool ?? !ghostModeEnabled) }
         set { defaults.set(!newValue, forKey: Key.ghostSendUploadProgress) }
+    }
+
+    public static var ghostHideTyping: Bool {
+        get { !(defaults.object(forKey: Key.ghostSendTyping) as? Bool ?? !ghostModeEnabled) }
+        set { defaults.set(!newValue, forKey: Key.ghostSendTyping) }
     }
 
     public static var ghostSendOfflineFallback: Bool {
