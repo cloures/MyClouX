@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ master, test/unsigned-ipa, feature/mycloux-modes ]
+    branches: [ master, test/unsigned-ipa, feature/mycloux-modes, feature/mycloux-full-suite ]
 
   workflow_dispatch:
 
@@ -71,7 +71,7 @@ jobs:
             --outputBuildArtifactsPath="build/artifacts"
 
       - name: Upload unsigned test IPA artifact
-        if: github.ref == 'refs/heads/test/unsigned-ipa' || github.ref == 'refs/heads/feature/mycloux-modes'
+        if: github.ref == 'refs/heads/test/unsigned-ipa' || github.ref == 'refs/heads/feature/mycloux-modes' || github.ref == 'refs/heads/feature/mycloux-full-suite'
         uses: actions/upload-artifact@v4
         with:
           name: MyClouX-unsigned-ipa-${{ env.BUILD_NUMBER }}
