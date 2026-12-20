@@ -45,12 +45,15 @@ private final class AccountPresenceManagerImpl {
     private func updatePresence(_ isOnline: Bool) {
         let request: Signal<Api.Bool, MTRpcError>
         if isOnline {
-            if !MyClouXGhostGate.shouldSendOnline || MyClouXGhostGate.shouldSendOfflineAfterOnline {
-                // AyuGram-style Ghost Mode: never publish an online state.
-                // Send an explicit offline status when entering this path.
+            if !MyClouXGhostGate.shouldSendOnline {
                 self.onlineTimer?.invalidate()
                 self.onlineTimer = nil
-                request = self.network.request(Api.functions.account.updateStatus(offline: .boolTrue))
+                if MyClouXGhostGate.shouldSendOfflineAfterOnline {
+                    // AyuGram fallback: publish an explicit offline status instead of online.
+                    request = self.network.request(Api.functions.account.updateStatus(offline: .boolTrue))
+                } else {
+                    request = .single(.boolFalse)
+                }
             } else {
                 let timer = SignalKitTimer(timeout: 30.0, repeat: false, completion: { [weak self] in
                     guard let strongSelf = self else {
