@@ -14,6 +14,10 @@ enum MyClouXGhostGate {
         value("mycloux.ghost.sendReadPackets", fallback: !defaults.bool(forKey: legacyKey))
     }
 
+    static var shouldSendContentReadReceipts: Bool {
+        value("mycloux.ghost.sendContentReadPackets", fallback: !defaults.bool(forKey: legacyKey))
+    }
+
     static var shouldSendOnline: Bool {
         value("mycloux.ghost.sendOnlinePackets", fallback: !defaults.bool(forKey: legacyKey))
     }
