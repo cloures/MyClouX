@@ -105,6 +105,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
     case privacyHeader(PresentationTheme, String)
     case ghostMode(PresentationTheme, String, Bool)
     case ghostModeInfo(PresentationTheme, String)
+    case ghostOption(PresentationTheme, String, Bool, Int32)
     case blockedPeers(PresentationTheme, String, String)
     case phoneNumberPrivacy(PresentationTheme, String, String)
     case lastSeenPrivacy(PresentationTheme, String, String)
@@ -144,7 +145,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
             return PrivacyAndSecuritySection.general.rawValue
         case .loginEmail, .loginEmailInfo:
             return PrivacyAndSecuritySection.loginEmail.rawValue
-        case .privacyHeader, .ghostMode, .ghostModeInfo, .phoneNumberPrivacy, .lastSeenPrivacy, .profilePhotoPrivacy, .forwardPrivacy, .groupPrivacy, .groupPrivacyFooter, .voiceCallPrivacy, .voiceMessagePrivacy, .messagePrivacy, .bioPrivacy, .birthdayPrivacy, .savedMusicPrivacy, .giftsAutoSavePrivacy, .selectivePrivacyInfo:
+        case .privacyHeader, .ghostMode, .ghostModeInfo, .ghostOption, .phoneNumberPrivacy, .lastSeenPrivacy, .profilePhotoPrivacy, .forwardPrivacy, .groupPrivacy, .groupPrivacyFooter, .voiceCallPrivacy, .voiceMessagePrivacy, .messagePrivacy, .bioPrivacy, .birthdayPrivacy, .savedMusicPrivacy, .giftsAutoSavePrivacy, .selectivePrivacyInfo:
             return PrivacyAndSecuritySection.privacy.rawValue
         case .autoArchiveHeader, .autoArchive, .autoArchiveInfo:
             return PrivacyAndSecuritySection.autoArchive.rawValue
@@ -183,6 +184,8 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 return 34
             case .ghostModeInfo:
                 return 35
+            case let .ghostOption(_, _, _, id):
+                return id
             case .phoneNumberPrivacy:
                 return 11
             case .lastSeenPrivacy:
@@ -238,6 +241,8 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 if case let .ghostMode(rhsTheme, rhsText, rhsValue) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsValue == rhsValue { return true } else { return false }
             case let .ghostModeInfo(lhsTheme, lhsText):
                 if case let .ghostModeInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText { return true } else { return false }
+            case let .ghostOption(lhsTheme, lhsText, lhsValue, lhsId):
+                if case let .ghostOption(rhsTheme, rhsText, rhsValue, rhsId) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsValue == rhsValue, lhsId == rhsId { return true } else { return false }
             case let .privacyHeader(lhsTheme, lhsText):
                 if case let .privacyHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
                     return true
@@ -452,6 +457,16 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 })
             case let .ghostModeInfo(_, text):
                 return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
+            case let .ghostOption(_, text, value, id):
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: text, value: value, sectionId: self.section, style: .blocks, updated: { enabled in
+                    switch id {
+                    case 36: MyClouXFeatures.ghostHideReadReceipts = enabled
+                    case 37: MyClouXFeatures.ghostHideOnlineStatus = enabled
+                    case 38: MyClouXFeatures.ghostHideUploadProgress = enabled
+                    case 39: MyClouXFeatures.ghostSendOfflineFallback = enabled
+                    default: break
+                    }
+                })
             case let .privacyHeader(_, text):
                 return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
             case let .blockedPeers(_, text, value):
@@ -755,7 +770,11 @@ private func privacyAndSecurityControllerEntries(
     
     entries.append(.privacyHeader(presentationData.theme, presentationData.strings.PrivacySettings_PrivacyTitle))
     entries.append(.ghostMode(presentationData.theme, "Ghost Mode", MyClouXFeatures.ghostModeEnabled))
-    entries.append(.ghostModeInfo(presentationData.theme, "Ghost Mode follows the four AyuGram rules: suppress read receipts, online status and upload-progress packets, and send an offline-status fallback. Telegram server-side privacy rules still apply."))
+    entries.append(.ghostModeInfo(presentationData.theme, "Stay discreet without changing your chats. These controls affect outgoing privacy signals; Telegram server-side privacy rules still apply."))
+    entries.append(.ghostOption(presentationData.theme, "Hide read receipts", MyClouXFeatures.ghostHideReadReceipts, 36))
+    entries.append(.ghostOption(presentationData.theme, "Hide online status", MyClouXFeatures.ghostHideOnlineStatus, 37))
+    entries.append(.ghostOption(presentationData.theme, "Hide upload progress", MyClouXFeatures.ghostHideUploadProgress, 38))
+    entries.append(.ghostOption(presentationData.theme, "Send offline fallback", MyClouXFeatures.ghostSendOfflineFallback, 39))
     if let privacySettings = privacySettings {
         entries.append(.phoneNumberPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_PhoneNumber, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.phoneNumber)))
         entries.append(.lastSeenPrivacy(presentationData.theme, presentationData.strings.PrivacySettings_LastSeen, stringForSelectiveSettings(strings: presentationData.strings, settings: privacySettings.presence)))
