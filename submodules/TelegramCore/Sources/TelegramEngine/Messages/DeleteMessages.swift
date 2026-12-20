@@ -39,10 +39,63 @@ func _internal_deleteEphemeralReplacements(transaction: Transaction, anchorIds: 
     }
 }
 
+
+/// MyClouX local archive for messages already received by this device.
+/// Stores text and metadata before Postbox removes the message. Media bytes are not copied here.
+private enum MyClouXDeletedMessageArchive {
+    private struct Entry: Codable {
+        let peerId: String
+        let messageId: String
+        let timestamp: Int32
+        let text: String
+        let mediaCount: Int
+        let isEphemeral: Bool
+        let archivedAt: Date
+    }
+
+    static func retain(_ message: Message) {
+        guard UserDefaults.standard.bool(forKey: "mycloux.ghostPreview.enabled") else {
+            return
+        }
+        let isEphemeral = message.attributes.contains(where: { $0 is EphemeralMessageAttribute })
+        let entry = Entry(
+            peerId: String(describing: message.id.peerId),
+            messageId: String(message.id.id),
+            timestamp: message.timestamp,
+            text: message.text,
+            mediaCount: message.media.count,
+            isEphemeral: isEphemeral,
+            archivedAt: Date()
+        )
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        let directory = base.appendingPathComponent("MyClouX", isDirectory: true)
+        let fileURL = directory.appendingPathComponent("deleted-messages.json")
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var entries = (try? JSONDecoder().decode([Entry].self, from: Data(contentsOf: fileURL))) ?? []
+            entries.append(entry)
+            if entries.count > 5000 {
+                entries.removeFirst(entries.count - 5000)
+            }
+            let data = try JSONEncoder().encode(entries)
+            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUnlessOpen])
+        } catch {
+            // Archiving must never prevent normal message deletion.
+        }
+    }
+}
+
 public func _internal_deleteMessages(transaction: Transaction, mediaBox: MediaBox, ids: [MessageId], deleteMedia: Bool = true, manualAddMessageThreadStatsDifference: ((MessageThreadKey, Int, Int) -> Void)? = nil) {
     var resourceIds: [MediaResourceId] = []
     if deleteMedia {
+        if UserDefaults.standard.bool(forKey: "mycloux.ghostPreview.enabled") {
         for id in ids {
+            if let message = transaction.getMessage(id) {
+                MyClouXDeletedMessageArchive.retain(message)
+            }
+        }
+    }
+    for id in ids {
             if id.peerId.namespace == Namespaces.Peer.SecretChat {
                 if let message = transaction.getMessage(id) {
                     addMessageMediaResourceIdsToRemove(message: message, resourceIds: &resourceIds)
