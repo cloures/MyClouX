@@ -34,22 +34,22 @@ public enum MyClouXFeatures {
 
 
     public static var ghostHideReadReceipts: Bool {
-        get { !defaults.bool(forKey: Key.ghostSendReadPackets) }
+        get { defaults.object(forKey: Key.ghostSendReadPackets) as? Bool ?? ghostModeEnabled }
         set { defaults.set(!newValue, forKey: Key.ghostSendReadPackets) }
     }
 
     public static var ghostHideOnlineStatus: Bool {
-        get { !defaults.bool(forKey: Key.ghostSendOnlinePackets) }
+        get { defaults.object(forKey: Key.ghostSendOnlinePackets) as? Bool ?? ghostModeEnabled }
         set { defaults.set(!newValue, forKey: Key.ghostSendOnlinePackets) }
     }
 
     public static var ghostHideUploadProgress: Bool {
-        get { !defaults.bool(forKey: Key.ghostSendUploadProgress) }
+        get { defaults.object(forKey: Key.ghostSendUploadProgress) as? Bool ?? ghostModeEnabled }
         set { defaults.set(!newValue, forKey: Key.ghostSendUploadProgress) }
     }
 
     public static var ghostSendOfflineFallback: Bool {
-        get { defaults.bool(forKey: Key.ghostSendOfflineAfterOnline) }
+        get { defaults.object(forKey: Key.ghostSendOfflineAfterOnline) as? Bool ?? ghostModeEnabled }
         set { defaults.set(newValue, forKey: Key.ghostSendOfflineAfterOnline) }
     }
 
