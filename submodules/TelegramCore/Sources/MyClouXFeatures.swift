@@ -8,6 +8,7 @@ public enum MyClouXFeatures {
         public static let winterMode = "mycloux.winterMode.enabled"
         public static let ghostMode = "mycloux.ghostMode.enabled"
         public static let ghostSendReadPackets = "mycloux.ghost.sendReadPackets"
+        public static let ghostSendContentReadPackets = "mycloux.ghost.sendContentReadPackets"
         public static let ghostSendOnlinePackets = "mycloux.ghost.sendOnlinePackets"
         public static let ghostSendUploadProgress = "mycloux.ghost.sendUploadProgress"
         public static let ghostSendOfflineAfterOnline = "mycloux.ghost.sendOfflineAfterOnline"
@@ -34,17 +35,22 @@ public enum MyClouXFeatures {
 
 
     public static var ghostHideReadReceipts: Bool {
-        get { defaults.object(forKey: Key.ghostSendReadPackets) as? Bool ?? ghostModeEnabled }
+        get { !(defaults.object(forKey: Key.ghostSendReadPackets) as? Bool ?? !ghostModeEnabled) }
         set { defaults.set(!newValue, forKey: Key.ghostSendReadPackets) }
     }
 
+    public static var ghostHideContentReadReceipts: Bool {
+        get { !(defaults.object(forKey: Key.ghostSendContentReadPackets) as? Bool ?? !ghostModeEnabled) }
+        set { defaults.set(!newValue, forKey: Key.ghostSendContentReadPackets) }
+    }
+
     public static var ghostHideOnlineStatus: Bool {
-        get { defaults.object(forKey: Key.ghostSendOnlinePackets) as? Bool ?? ghostModeEnabled }
+        get { !(defaults.object(forKey: Key.ghostSendOnlinePackets) as? Bool ?? !ghostModeEnabled) }
         set { defaults.set(!newValue, forKey: Key.ghostSendOnlinePackets) }
     }
 
     public static var ghostHideUploadProgress: Bool {
-        get { defaults.object(forKey: Key.ghostSendUploadProgress) as? Bool ?? ghostModeEnabled }
+        get { !(defaults.object(forKey: Key.ghostSendUploadProgress) as? Bool ?? !ghostModeEnabled) }
         set { defaults.set(!newValue, forKey: Key.ghostSendUploadProgress) }
     }
 
