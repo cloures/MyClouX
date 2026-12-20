@@ -45,7 +45,7 @@ private final class AccountPresenceManagerImpl {
     private func updatePresence(_ isOnline: Bool) {
         let request: Signal<Api.Bool, MTRpcError>
         if isOnline {
-            if MyClouXGhostGate.isEnabled {
+            if !MyClouXGhostGate.shouldSendOnline || MyClouXGhostGate.shouldSendOfflineAfterOnline {
                 // AyuGram-style Ghost Mode: never publish an online state.
                 // Send an explicit offline status when entering this path.
                 self.onlineTimer?.invalidate()
